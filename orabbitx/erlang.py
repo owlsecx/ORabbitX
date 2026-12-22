@@ -336,6 +336,20 @@ def is_proplist(v: Any) -> bool:
         (isinstance(x, tuple) and len(x) >= 2 and isinstance(x[0], Atom))
         or isinstance(x, Atom) for x in v)
 
+def erl_format(value: Any) -> str:
+    """Render nested configuration terms without exposing encrypted values."""
+    if isinstance(value, tuple):
+        if len(value) == 2 and isinstance(value[0], Atom) and value[0] == "encrypted":
+            return "<encrypted>"
+        return "{" + ", ".join(map(erl_format, value)) + "}"
+    if isinstance(value, list):
+        return "[" + ", ".join(map(erl_format, value)) + "]"
+    if isinstance(value, (ErlStr, ErlBin)):
+        import json
+        text = json.dumps(str(value), ensure_ascii=False)
+        return "<<" + text + ">>" if isinstance(value, ErlBin) else text
+    return scalar_text(value)
+
 def scalar_text(v: Any) -> str:
     if isinstance(v, tuple):
         if len(v) == 2 and isinstance(v[0], Atom) and str(v[0]) == "encrypted":
