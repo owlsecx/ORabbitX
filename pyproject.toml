@@ -8,7 +8,7 @@ version = "1.0"
 description = "Offline RabbitMQ configuration auditor — read-only review of rabbitmq.conf, advanced.config, rabbitmq-env.conf, enabled_plugins and definitions.json: listeners/TLS, the guest user and loopback_users, anonymous access, management and plugins, definitions (users/permissions/policies/password hashes), the Erlang cookie, federation/shovel URIs and file permissions, with a stdlib Erlang term parser, severity-graded CWE/ATT&CK findings, a grade, a hardening template and TXT/MD/JSON/CSV/SARIF export"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["rabbitmq", "amqp", "message-queue", "erlang", "config-audit", "tls", "hardening", "sarif", "owlsec"]
 classifiers = [
