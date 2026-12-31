@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_file
 import re
 from pathlib import Path
 from typing import Any, Dict, List
@@ -226,7 +227,7 @@ def check_tls(t: Target) -> List[Dict[str, Any]]:
         if not e:
             continue
         p = t.ctx.real(e.value) if e.value.startswith("/") else Path(e.value)
-        if p.is_file() and (is_world_readable(p) or is_group_readable(p)):
+        if path_is_file(p) and (is_world_readable(p) or is_group_readable(p)):
             ff.append(finding("RMQ-047",
                               evidence=e.value + " mode " + mode_str(p),
                               file=e.file, line=e.line))
@@ -514,7 +515,7 @@ def check_perms(t: Target) -> List[Dict[str, Any]]:
             continue
         # try to find real path via ctx
         p = t.ctx.real(disp) if disp.startswith("/") else Path(disp)
-        if not p.is_file():
+        if not path_is_file(p):
             # try as-is relative to nothing — search entries
             for e in t.settings.entries:
                 if e.file == disp:

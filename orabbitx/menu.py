@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .interactive import module_compare
 import sys
 import time
 
@@ -17,6 +18,7 @@ _MENU_ITEMS = [
     ("6",  C.MAGENTA, "Hardened Template",   "secure baseline rabbitmq.conf"),
     ("7",  C.MAGENTA, "Rule Catalogue",      "IDs, severity, CWE, ATT&CK"),
     ("8",  C.BLUE,    "Self-Test Demo",      "vulnerable vs hardened config"),
+    ("C",  C.CYAN,    "Compare Reports",      "what is new, what was resolved"),
     ("S",  C.YELLOW,  "Settings",            "thresholds, filters, save dir ..."),
     ("A",  C.YELLOW,  "About",               "version & scoring model"),
     ("X",  C.RED,     "Exit",                ""),
@@ -31,7 +33,7 @@ _DISPATCH = {
     "6":  module_hardening_template,
     "7":  module_rules,
     "8":  module_demo,
-    "S":  module_settings,
+    "C": module_compare, "S":  module_settings,
     "A":  module_about,
 }
 

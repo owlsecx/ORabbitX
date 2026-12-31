@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_dir, path_is_file
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
@@ -160,7 +161,7 @@ def audit_paths(conf_files: List[Path], def_files: List[Path], ctx: Ctx,
                 for s in ("advanced.config", "enabled_plugins", "rabbitmq-env.conf",
                           "rabbitmq.config"):
                     sp = sib / s
-                    if sp.is_file():
+                    if path_is_file(sp):
                         if s == "advanced.config":
                             advanced.append(sp)
                         elif s == "enabled_plugins":
@@ -170,19 +171,19 @@ def audit_paths(conf_files: List[Path], def_files: List[Path], ctx: Ctx,
                         elif s == "rabbitmq.config":
                             classic.append(sp)
                 confd = sib / "conf.d"
-                if confd.is_dir():
+                if path_is_dir(confd):
                     confs.extend(sorted(confd.glob("*.conf")))
                 for c in (sib / ".erlang.cookie",
                           Path("/var/lib/rabbitmq/.erlang.cookie")):
                     cp = ctx.real(str(c)) if c.is_absolute() else c
-                    if cp.is_file():
+                    if path_is_file(cp):
                         cookies.append(cp)
         defs = list(def_files)
         # also pick definitions next to conf
         for p in confs:
             for dname in ("definitions.json", "definitions.file.json"):
                 dp = p.parent / dname
-                if dp.is_file() and dp not in defs:
+                if path_is_file(dp) and dp not in defs:
                     defs.append(dp)
         label = ctx.display(confs[0]) if confs else (
             ctx.display(defs[0]) if defs else "rabbitmq")

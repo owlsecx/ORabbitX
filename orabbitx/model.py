@@ -92,13 +92,23 @@ class Settings:
 
 _SYSCTL_RE = re.compile(r"^\s*([A-Za-z0-9_][A-Za-z0-9_.\-$]*)\s*=\s*(.*?)\s*$")
 
+def _uncomment(line: str) -> str:
+    """Cut a comment; a value in single quotes may contain the sign."""
+    quoted = False
+    for i, ch in enumerate(line):
+        if ch == "'":
+            quoted = not quoted
+        elif ch == "#" and not quoted:
+            return line[:i]
+    return line
+
+
 def parse_sysctl(text: str, display: str, st: Settings) -> int:
     n = 0
     for i, raw in enumerate(text.splitlines(), 1):
-        line = raw.strip()
-        if not line or line.startswith("#"):
+        line = _uncomment(raw).strip()
+        if not line:
             continue
-        # inline comments are not supported by cuttlefish; strip only " # ..." heuristically
         m = _SYSCTL_RE.match(line)
         if not m:
             st.errors.append((display, i, line[:80]))

@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from .presence import denied_notes
+from .compare import DIFF_FORMATS, compare_reports, load_report, render_diff
+from .accepted import apply_accepted, load_accepted
+from .presence import path_is_dir, path_is_file
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -25,10 +29,10 @@ def _ask_path(prompt: str, must_dir: bool = False) -> Optional[Path]:
         err("No path entered.")
         return None
     p = Path(raw).expanduser()
-    if must_dir and not p.is_dir():
+    if must_dir and not path_is_dir(p):
         err("Not a directory: " + str(p))
         return None
-    if not must_dir and not p.is_file():
+    if not must_dir and not path_is_file(p):
         err("Not a file: " + str(p))
         return None
     return p
@@ -36,6 +40,7 @@ def _ask_path(prompt: str, must_dir: bool = False) -> Optional[Path]:
 def _run_and_show(confs: List[Path], defs: List[Path], ctx: Ctx,
                   root_scan: bool = False, label: str = "") -> None:
     res = audit_paths(confs, defs, ctx, root_scan=root_scan)
+    res = _without_accepted(res)
     res = filter_min(res, CONFIG.get("min_severity", "info"))
     _LAST["result"] = res
     render_result(res, verbose=True)
@@ -130,6 +135,33 @@ def module_hardening_template() -> None:
     print_header("Hardened configuration template")
     print(color(HARDENED_TEMPLATE, C.GREEN))
     offer_save(HARDENED_TEMPLATE, "rabbitmq-hardened.conf")
+
+def _without_accepted(res: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts, and say what could not be read."""
+    if CONFIG.get("accept_file"):
+        try:
+            res = apply_accepted(res, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return dict(res, notes=(res.get("notes") or []) + denied_notes())
+
+
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of ORabbitX; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(load_report(old), load_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "orabbitx-comparison.html")
+
 
 def module_settings() -> None:
     while True:

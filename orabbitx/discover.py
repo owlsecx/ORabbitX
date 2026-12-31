@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_is_dir
 import os
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
@@ -37,7 +38,7 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
     roots = []
     for d in _WALK_DIRS:
         rr = root / d if str(root) != "/" else Path("/") / d
-        if rr.is_dir():
+        if path_is_dir(rr):
             roots.append(rr)
     if not roots:
         roots = [root]
@@ -93,7 +94,7 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
     # also catch conf.d fragments next to rabbitmq.conf
     for p in list(found["conf"]):
         confd = p.parent / "conf.d"
-        if confd.is_dir():
+        if path_is_dir(confd):
             for f in sorted(confd.glob("*.conf")):
                 add("conf", f)
     return found

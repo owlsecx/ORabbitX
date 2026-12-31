@@ -336,6 +336,17 @@ def is_proplist(v: Any) -> bool:
         (isinstance(x, tuple) and len(x) >= 2 and isinstance(x[0], Atom))
         or isinstance(x, Atom) for x in v)
 
+def erl_format(v: Any) -> str:
+    """Text of a term that has no simpler form."""
+    if isinstance(v, tuple):
+        return "{" + ",".join(erl_format(x) for x in v) + "}"
+    if isinstance(v, list):
+        return "[" + ",".join(erl_format(x) for x in v) + "]"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return str(v)
+
+
 def erl_format(value: Any) -> str:
     """Render nested configuration terms without exposing encrypted values."""
     if isinstance(value, tuple):
